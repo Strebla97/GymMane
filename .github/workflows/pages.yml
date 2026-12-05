@@ -35,7 +35,10 @@ jobs:
           import json, os, pathlib
           root = pathlib.Path('build/web')
           files = sorted(p.relative_to(root).as_posix() for p in root.rglob('*')
-                         if p.is_file() and p.suffix not in ('.symbols', '.map') and not p.name.startswith('.'))
+                         if p.is_file() and p.suffix not in ('.symbols', '.map') and not p.name.startswith('.')
+                         # Not used by iPhone Safari (it runs main.dart.js with canvaskit/canvaskit.wasm).
+                         and not p.name.startswith(('skwasm', 'wimp', 'main.dart.wasm', 'main.dart.mjs', 'NOTICES'))
+                         and 'chromium' not in p.parts)
           worker = pathlib.Path('pages/sw.js').read_text()
           worker = worker.replace('__VERSION__', os.environ['GITHUB_SHA']).replace('__FILES__', json.dumps(['./'] + files))
           (root / 'sw.js').write_text(worker)
@@ -43,7 +46,7 @@ jobs:
           html = index.read_text()
           assert '</body>' in html
           # persist() asks the browser not to evict the saved workouts.
-          index.write_text(html.replace('</body>', "<script>navigator.serviceWorker?.register('sw.js');navigator.storage?.persist?.();</script>\n</body>"))
+          index.write_text(html.replace('</body>', "<script>navigator.storage?.persist?.();addEventListener('flutter-first-frame',()=>setTimeout(()=>navigator.serviceWorker?.register('sw.js'),3000));</script>\n</body>"))
           PY
           du -sh build/web
       - uses: actions/upload-pages-artifact@v3
