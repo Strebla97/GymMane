@@ -39,9 +39,6 @@ jobs:
                          # Not used by iPhone Safari (it runs main.dart.js with canvaskit/canvaskit.wasm).
                          and not p.name.startswith(('skwasm', 'wimp', 'main.dart.wasm', 'main.dart.mjs', 'NOTICES'))
                          and 'chromium' not in p.parts)
-          worker = pathlib.Path('pages/sw.js').read_text()
-          worker = worker.replace('__VERSION__', os.environ['GITHUB_SHA']).replace('__FILES__', json.dumps(['./'] + files))
-          (root / 'sw.js').write_text(worker)
           index = root / 'index.html'
           html = index.read_text()
           assert '</body>' in html
@@ -50,7 +47,12 @@ jobs:
           assert style in html
           html = html.replace(style, 'status-bar-style" content="black"')
           # persist() asks the browser not to evict the saved workouts.
-          index.write_text(html.replace('</body>', "<script>navigator.storage?.persist?.();addEventListener('flutter-first-frame',()=>setTimeout(()=>navigator.serviceWorker?.register('sw.js'),3000));</script>\n</body>"))
+          index.write_text(html.replace('</body>', "<script src='ios.js'></script><script>navigator.storage?.persist?.();addEventListener('flutter-first-frame',()=>setTimeout(()=>navigator.serviceWorker?.register('sw.js'),3000));</script>\n</body>"))
+          (root / 'ios.js').write_text(pathlib.Path('pages/ios.js').read_text())
+          files.append('ios.js')
+          worker = pathlib.Path('pages/sw.js').read_text()
+          worker = worker.replace('__VERSION__', os.environ['GITHUB_SHA']).replace('__FILES__', json.dumps(['./'] + files))
+          (root / 'sw.js').write_text(worker)
           PY
           du -sh build/web
       - uses: actions/upload-pages-artifact@v3

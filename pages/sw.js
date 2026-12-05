@@ -23,6 +23,13 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // The page itself comes from the network first, so fixes arrive at once; offline falls back to the cache.
+  if (event.request.mode === 'navigate') {
+    event.respondWith(fetch(event.request.url, { cache: 'no-cache', signal: AbortSignal.timeout(3000) })
+      .then((response) => (response.ok ? response : Promise.reject(new Error(response.status))))
+      .catch(() => caches.match('./')));
+    return;
+  }
   event.respondWith(caches.match(event.request, { ignoreSearch: true })
     .then((hit) => hit || fetch(event.request).then((response) => {
       // Engine variants left out of FILES are cached the first time a browser asks for them.
