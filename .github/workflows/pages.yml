@@ -46,10 +46,9 @@ jobs:
           style = 'status-bar-style" content="black-translucent"'
           assert style in html
           html = html.replace(style, 'status-bar-style" content="black"')
+          # ios.js is inlined: the page is fetched network-first, so fixes arrive at once.
           # persist() asks the browser not to evict the saved workouts.
-          index.write_text(html.replace('</body>', "<script src='ios.js'></script><script>navigator.storage?.persist?.();addEventListener('flutter-first-frame',()=>setTimeout(()=>navigator.serviceWorker?.register('sw.js'),3000));</script>\n</body>"))
-          (root / 'ios.js').write_text(pathlib.Path('pages/ios.js').read_text())
-          files.append('ios.js')
+          index.write_text(html.replace('</body>', "<script>\n" + pathlib.Path('pages/ios.js').read_text() + "</script><script>navigator.storage?.persist?.();addEventListener('flutter-first-frame',()=>setTimeout(()=>navigator.serviceWorker?.register('sw.js'),3000));</script>\n</body>"))
           worker = pathlib.Path('pages/sw.js').read_text()
           worker = worker.replace('__VERSION__', os.environ['GITHUB_SHA']).replace('__FILES__', json.dumps(['./'] + files))
           (root / 'sw.js').write_text(worker)
