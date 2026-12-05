@@ -45,6 +45,10 @@ jobs:
           index = root / 'index.html'
           html = index.read_text()
           assert '</body>' in html
+          # Drawing under the iOS status bar makes buttons untappable in the home screen app.
+          style = 'status-bar-style" content="black-translucent"'
+          assert style in html
+          html = html.replace(style, 'status-bar-style" content="black"')
           # persist() asks the browser not to evict the saved workouts.
           index.write_text(html.replace('</body>', "<script>navigator.storage?.persist?.();addEventListener('flutter-first-frame',()=>setTimeout(()=>navigator.serviceWorker?.register('sw.js'),3000));</script>\n</body>"))
           PY
