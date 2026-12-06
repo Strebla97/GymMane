@@ -10,7 +10,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const offlineFlags = mode === 'offline' ? ['--proxy-server=127.0.0.1:1', '--proxy-bypass-list=<-loopback>'] : [];
 const browser = spawn(chrome, ['--headless=new', '--no-sandbox', '--remote-debugging-port=9333', `--user-data-dir=${profile}`,
   '--window-size=390,844', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', ...offlineFlags, 'about:blank'], { stdio: 'ignore' });
-const fail = (message) => { console.error(`FAIL (${mode}): ${message}`); browser.kill(); process.exit(1); };
+const fail = (message) => { console.error(`FAIL (${mode}): ${message}`); console.error('failed requests:', failedRequests.slice(0, 15)); browser.kill(); process.exit(1); };
 
 let target;
 for (let i = 0; i < 50 && !target; i++) {
@@ -22,9 +22,17 @@ const socket = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((resolve) => { socket.onopen = resolve; });
 let nextId = 0;
 const waiting = {};
-socket.onmessage = (message) => { const data = JSON.parse(message.data); waiting[data.id]?.(data.result); };
+const failedRequests = [];
+socket.onmessage = (message) => {
+  const data = JSON.parse(message.data);
+  waiting[data.id]?.(data.result);
+  if (data.method === 'Network.requestWillBeSent') requests.set(data.params.requestId, data.params.request.url);
+  if (data.method === 'Network.loadingFailed') failedRequests.push(requests.get(data.params.requestId) || data.params.requestId);
+};
+const requests = new Map();
 const send = (method, params = {}) => new Promise((resolve) => { waiting[++nextId] = resolve; socket.send(JSON.stringify({ id: nextId, method, params })); });
 
+await send('Network.enable');
 await send('Page.navigate', { url });
 const probe = `(async () => JSON.stringify({
   loader: !!document.getElementById('gm-loader'),
