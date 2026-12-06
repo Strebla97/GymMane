@@ -64,6 +64,8 @@ jobs:
           python3 -m http.server 8123 --directory site >/dev/null 2>&1 &
           url="http://localhost:8123/${{ github.event.repository.name }}/"
           node pages/offline-check.mjs "$url" online "$RUNNER_TEMP/profile" "$RUNNER_TEMP/online.png"
+          # Chrome runs the wasm build, which iPhone Safari does not; the second visit caches those engine files.
+          node pages/offline-check.mjs "$url" online "$RUNNER_TEMP/profile" "$RUNNER_TEMP/online-again.png"
           node pages/offline-check.mjs "$url" offline "$RUNNER_TEMP/profile" "$RUNNER_TEMP/offline.png"
       - uses: actions/upload-pages-artifact@v3
         with:
