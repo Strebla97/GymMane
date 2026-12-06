@@ -1483,6 +1483,10 @@ class SettingsScreen extends StatelessWidget {
         : fit.importJson(utf8.decode(bytes, allowMalformed: true));
     if (context.mounted) {
       _snack(context, success ? t.backupImported : t.backupFailed);
+      // shortcut: English only; add to the arb files when this text is translated.
+      if (success && skippedMediaOfLastRestore > 0) {
+        _snack(context, '$skippedMediaOfLastRestore photos/videos could not be restored here. Keep the original file.');
+      }
     }
   }
 

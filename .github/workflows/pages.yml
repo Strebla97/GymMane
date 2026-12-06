@@ -28,6 +28,7 @@ jobs:
           flutter-version: '3.41.9'
           cache: true
       - run: flutter pub get
+      - run: flutter test
       - run: flutter build web --wasm --release --no-web-resources-cdn --pwa-strategy=none --base-href "/${{ github.event.repository.name }}/"
       - name: Add offline service worker
         run: |
@@ -54,6 +55,16 @@ jobs:
           (root / 'sw.js').write_text(worker)
           PY
           du -sh build/web
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the app starts online and offline
+        run: |
+          mkdir site && ln -s "$PWD/build/web" "site/${{ github.event.repository.name }}"
+          python3 -m http.server 8123 --directory site >/dev/null 2>&1 &
+          url="http://localhost:8123/${{ github.event.repository.name }}/"
+          node pages/offline-check.mjs "$url" online "$RUNNER_TEMP/profile" "$RUNNER_TEMP/online.png"
+          node pages/offline-check.mjs "$url" offline "$RUNNER_TEMP/profile" "$RUNNER_TEMP/offline.png"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web

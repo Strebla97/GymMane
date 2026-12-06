@@ -141,6 +141,9 @@ bool isValidBackupZip(Uint8List zipBytes) {
   }
 }
 
+/// Pictures and videos of the last restore that this device could not store (the web app without a server).
+int skippedMediaOfLastRestore = 0;
+
 Future<bool> restoreBackupZip(Uint8List zipBytes) async {
   final Archive archive;
   try {
@@ -232,6 +235,9 @@ Future<bool> restoreBackupZip(Uint8List zipBytes) async {
     final base = await MediaStore.saveBytes('pass', MediaStore.extOf(e.value), bytes);
     if (base != null) restoredPasses[e.key] = base;
   }
+
+  skippedMediaOfLastRestore = wanted.length + wantedNotes.length + wantedShots.length + wantedMoments.length + wantedFoods.length + wantedPasses.length -
+      restored.length - restoredNotes.length - restoredShots.length - restoredMoments.length - restoredFoods.length - restoredPasses.length;
 
   final ok = fit.tryApplyBackup(data,
       restoredMedia: restored,

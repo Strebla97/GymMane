@@ -123,6 +123,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver, Single
     fit.addListener(_queueCelebration);
     fit.addListener(_offerIncoming);
     fit.addListener(_restOver);
+    Store.saveFailing.addListener(_warnNotSaved);
     _queueCelebration();
     IncomingShare.listen(_receive);
     NutritionWidgets.listenOpen(_openFromWidget);
@@ -358,8 +359,16 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver, Single
     });
   }
 
+  // shortcut: English only; add to the arb files when this text is translated.
+  void _warnNotSaved() {
+    if (!Store.saveFailing.value || !mounted) return;
+    showNotchToast(context, 'Not saved: storage is full. Export a backup now.',
+        icon: PhosphorIconsFill.warningCircle, accent: context.gc.warn);
+  }
+
   @override
   void dispose() {
+    Store.saveFailing.removeListener(_warnNotSaved);
     sheetRecede.removeListener(_syncBlurSnap);
     _blurAgain?.cancel();
     _snapLater?.cancel();

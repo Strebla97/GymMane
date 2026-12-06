@@ -11,6 +11,9 @@ class Store {
   static final Store instance = Store._();
 
   static const _key = 'gymmane_v1';
+
+  /// True while the device refuses to store the data (for example a full browser quota).
+  static final saveFailing = ValueNotifier<bool>(false);
   SharedPreferences? _prefs;
 
   Future<void> init() async {
@@ -55,9 +58,12 @@ class Store {
         link.push(text);
         return;
       }
-      await _prefs?.setString(_key, text);
+      final stored = await _prefs?.setString(_key, text);
+      if (stored == false) throw StateError('setString returned false');
+      saveFailing.value = false;
     } catch (e) {
       debugPrint('Store.save failed: $e');
+      saveFailing.value = true;
     }
   }
 

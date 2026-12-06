@@ -12,6 +12,7 @@ import '../catalog/exercise_catalog.dart';
 import '../app/desktop.dart';
 import '../l10n/l10n.dart';
 import '../services/device_kind.dart';
+import '../services/server/server_link.dart';
 import '../state/fit_state.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
@@ -508,7 +509,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const SizedBox(height: 8),
                   _in(2, Text('GymMane', style: AppTheme.f(52, weight: FontWeight.w800, color: gc.text, height: 1))),
                   const SizedBox(height: 12),
-                  _in(3, Text(kIsWeb ? t.webWelcomeBlurb : t.welcomeBlurb,
+                  _in(3, Text(kIsWeb && ServerLink.instance.available ? t.webWelcomeBlurb : t.welcomeBlurb,
                       style: AppTheme.f(15, weight: FontWeight.w500, color: gc.textSecondary, height: 1.5))),
                 ],
               ),
@@ -530,7 +531,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     4,
                     _group(gc, [
                       _promise(gc, PhosphorIconsRegular.gift, t.freeForever, t.freeForeverWhy),
-                      kIsWeb
+                      kIsWeb && ServerLink.instance.available
                           ? _promise(gc, PhosphorIconsRegular.hardDrives, t.webOwnServer, t.webOwnServerWhy)
                           : _promise(gc, PhosphorIconsRegular.wifiSlash, t.fullyOffline, t.fullyOfflineWhy),
                       _promise(gc, PhosphorIconsRegular.export, t.yoursToTake, t.yoursToTakeWhy),
@@ -582,7 +583,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 3,
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(kIsWeb ? t.webWelcomeBlurb : t.welcomeBlurb,
+                  child: Text(kIsWeb && ServerLink.instance.available ? t.webWelcomeBlurb : t.welcomeBlurb,
                       style: AppTheme.f(14.5, weight: FontWeight.w500, color: gc.textSecondary, height: 1.5)),
                 ),
               ),
@@ -591,7 +592,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 4,
                 _group(gc, [
                   _promise(gc, PhosphorIconsRegular.gift, t.freeForever, t.freeForeverWhy),
-                  kIsWeb
+                  kIsWeb && ServerLink.instance.available
                       ? _promise(gc, PhosphorIconsRegular.hardDrives, t.webOwnServer, t.webOwnServerWhy)
                       : _promise(gc, PhosphorIconsRegular.wifiSlash, t.fullyOffline, t.fullyOfflineWhy),
                   _promise(gc, PhosphorIconsRegular.export, t.yoursToTake, t.yoursToTakeWhy),
