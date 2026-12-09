@@ -335,7 +335,7 @@ class FitState extends FitCore
     autoAdvance = data['autoAdvance'] as bool? ?? true;
     autoHold = data['autoHold'] as bool? ?? false;
     keepScreenOn = data['keepAwake'] as bool? ?? true;
-    blurOn = data['blur'] as bool? ?? true;
+    blurOn = data['blur'] as bool? ?? !kIsWeb; // matglas hapert in de browser op iPhone
     final size = data['textSize'];
     textSize = SettingsState.textSizes.contains(size) ? size as String : 'normal';
     calmMotion = data['calm'] as bool? ?? false;
@@ -633,7 +633,7 @@ class FitState extends FitCore
         'autoAdvance': autoAdvance,
         if (autoHold) 'autoHold': true,
         'keepAwake': keepScreenOn,
-        if (!blurOn) 'blur': false,
+        'blur': blurOn,
         if (textSize != 'normal') 'textSize': textSize,
         if (calmMotion) 'calm': true,
         if (fineOn) 'fine': true,
